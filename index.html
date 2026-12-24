@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataLens Studio — Free In-Browser Data Workbench</title>
+<meta name="description" content="DataLens Studio: a complete private data workbench in your browser. Import CSV, TSV and JSON, clean, pivot, chart, regress, join and export — nothing is uploaded.">
+<meta name="keywords" content="csv analyzer, data workbench, pivot table online, data cleaning, linear regression calculator, correlation matrix, outlier detection, json to csv">
+<link rel="canonical" href="https://2mzya.github.io/DataLens/">
+<meta property="og:title" content="DataLens Studio — In-Browser Data Workbench">
+<meta property="og:description" content="Clean, pivot, chart, regress, join and export your data — 100% local, no upload, no account. English and Arabic.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://2mzya.github.io/DataLens/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"DataLens Studio","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Private in-browser data workbench: import, clean, pivot, chart, regression, join and export."}
+</script>
+</head>
+<body>
+<header>
+  <div class="row spread">
+    <p class="eyebrow" data-i18n="eyebrow">Data Science ✦ Privacy-first analytics</p>
+    <button id="langBtn" class="secondary" type="button">العربية</button>
+  </div>
+  <span class="badge" data-i18n="badge">✦ 100% private — your data never leaves this device</span>
+  <h1><span data-i18n="h1a">Data, clearly seen.</span><br>DataLens Studio ↗</h1>
+  <p data-i18n="intro">A complete data workbench in one page: import CSV, TSV or JSON, clean it, build pivots and formulas, chart it, run regression, detect outliers, join datasets and export reports — in English or Arabic, with nothing uploaded.</p>
+  <div class="row">
+    <button id="heroSample" type="button" data-i18n="trySample">Try a sample dataset</button>
+    <button id="heroImport" class="secondary" type="button" data-i18n="importData">Import your data</button>
+    <span class="muted"><kbd>?</kbd> <span data-i18n="shortcuts">shortcuts</span></span>
+  </div>
+</header>
+<main>
+  <div class="ad-slot" data-i18n="ad">Ad slot — your ad here</div>
+  <section class="card" id="importCard">
+    <h2><span data-i18n="importTitle">1 · Import</span> ↗</h2>
+    <div id="drop" class="drop" tabindex="0">
+      <strong data-i18n="dropTitle">Drop CSV, TSV or JSON files here</strong>
+      <p class="muted" data-i18n="dropSub">or click to choose files — multiple files become separate datasets</p>
+      <input id="fileInput" type="file" accept=".csv,.tsv,.json,.txt" multiple hidden>
+    </div>
+    <div class="row"><input id="pasteName" type="text" data-i18n-ph="datasetName" placeholder="Dataset name"></div>
+    <textarea id="paste" data-i18n-ph="pastePh" placeholder="…or paste CSV / TSV / JSON here"></textarea>
+    <div class="row">
+      <button id="pasteBtn" type="button" data-i18n="addPasted">Add pasted data</button>
+      <span id="importMsg" class="muted" role="status"></span>
+    </div>
+    <h3 data-i18n="gallery">Sample datasets gallery</h3>
+    <div class="grid" id="samples"></div>
+  </section>
+  <section class="card" id="workspaceCard">
+    <div class="row spread">
+      <h2><span data-i18n="workspace">2 · Workspace</span> ↗</h2>
+      <span id="saveState" class="muted"></span>
+    </div>
+    <div id="tabs" class="tabs" role="tablist"></div>
+    <div id="emptyState" class="muted" data-i18n="empty">No dataset yet — import data or load a sample above.</div>
+    <div id="dsTools" class="hidden">
+      <div class="row">
+        <button id="dupBtn" class="secondary" type="button" data-i18n="duplicate">Duplicate</button>
+        <button id="renameBtn" class="secondary" type="button" data-i18n="rename">Rename</button>
+        <button id="undoBtn" class="secondary" type="button" data-i18n="undo">Undo</button>
+        <button id="delBtn" class="secondary danger" type="button" data-i18n="delete">Delete</button>
+        <input id="rowSearch" type="search" data-i18n-ph="searchRows" placeholder="Search rows…">
+        <span id="dsMeta" class="muted"></span>
+      </div>
+      <div class="grid kpis" id="kpis"></div>
+      <div class="scroll"><table id="preview"></table></div>
+      <p class="muted" id="previewNote"></p>
+    </div>
+  </section>
+  <nav class="panelnav" id="panelNav" aria-label="Studio panels"></nav>
+  <section class="card panel" id="panel-stats">
+    <h2><span data-i18n="statsTitle">Column statistics &amp; quality audit</span> ↗</h2>
+    <div class="row spread">
+      <div><div class="score" id="qualityScore">—</div><div class="muted" data-i18n="qualityScore">Data quality score / 100</div></div>
+      <div class="grow"><div class="bar"><i id="qualityBar" style="width:0%"></i></div><ul id="issues"></ul></div>
+    </div>
+    <div class="scroll"><table id="statsTable"></table></div>
+  </section>
+  <section class="card panel hidden" id="panel-clean">
+    <h2><span data-i18n="cleanTitle">Cleaning studio</span> ↗</h2>
+    <p class="muted" data-i18n="cleanSub">Every action is undoable and applied to the active dataset.</p>
+    <div class="row">
+      <button data-clean="dedupe" type="button" data-i18n="dedupe">Remove duplicate rows</button>
+      <button data-clean="trim" type="button" data-i18n="trim">Trim whitespace</button>
+      <button data-clean="emptyRows" type="button" data-i18n="emptyRows">Remove empty rows</button>
+      <button data-clean="emptyCols" type="button" data-i18n="emptyCols">Remove empty columns</button>
+    </div>
+    <div class="row">
+      <label data-i18n="column">Column</label><select id="cleanCol"></select>
+      <label data-i18n="fillMissing">Fill missing with</label>
+      <select id="fillMode"><option value="mean">Mean</option><option value="median">Median</option><option value="mode">Mode</option><option value="zero">Zero</option><option value="custom">Custom…</option></select>
+      <input id="fillCustom" type="text" class="hidden" placeholder="value">
+      <button id="fillBtn" type="button" data-i18n="apply">Apply</button>
+    </div>
+    <div class="row">
+      <label data-i18n="caseLabel">Text case</label>
+      <button data-case="upper" type="button">UPPER</button>
+      <button data-case="lower" type="button">lower</button>
+      <button data-case="title" type="button">Title Case</button>
+      <label data-i18n="convertTo">Convert column to</label>
+      <select id="convertType"><option value="number">Number</option><option value="date">Date (ISO)</option><option value="text">Text</option></select>
+      <button id="convertBtn" type="button" data-i18n="apply">Apply</button>
+    </div>
+    <p id="cleanMsg" class="muted" role="status"></p>
+    <h3 data-i18n="formulaTitle">Formula column</h3>
+    <p class="muted"><span data-i18n="formulaSub">Reference columns as</span> <code>[price] * [qty]</code> · <code>ROUND([x],2)</code> · <code>IF([x]&gt;10,"big","small")</code></p>
+    <div class="row">
+      <input id="formulaName" type="text" data-i18n-ph="newColName" placeholder="New column name">
+      <input id="formulaExpr" type="text" class="grow" placeholder="[price] * [qty]">
+      <button id="formulaBtn" type="button" data-i18n="addColumn">Add column</button>
+    </div>
+    <p id="formulaMsg" class="muted" role="status"></p>
+  </section>
+  <section class="card panel hidden" id="panel-pivot">
+    <h2><span data-i18n="pivotTitle">Pivot table builder</span> ↗</h2>
+    <div class="row">
+      <label data-i18n="rows">Rows</label><select id="pivotRow"></select>
+      <label data-i18n="columns">Columns</label><select id="pivotCol"></select>
+      <label data-i18n="values">Values</label><select id="pivotVal"></select>
+      <label data-i18n="aggregate">Aggregate</label>
+      <select id="pivotAgg"><option value="sum">Sum</option><option value="mean">Mean</option><option value="count">Count</option><option value="min">Min</option><option value="max">Max</option></select>
+      <button id="pivotBtn" type="button" data-i18n="build">Build</button>
+      <button id="pivotSave" class="secondary" type="button" disabled data-i18n="saveAsDataset">Save as dataset</button>
+    </div>
+    <div class="scroll"><table id="pivotTable"></table></div>
+  </section>
+  <section class="card panel hidden" id="panel-charts">
+    <h2><span data-i18n="chartsTitle">Chart studio</span> ↗</h2>
+    <div class="row">
+      <label data-i18n="chartType">Type</label>
+      <select id="chartType"><option value="bar">Bar</option><option value="line">Line</option><option value="pie">Pie</option><option value="hist">Histogram</option><option value="scatter">Scatter</option><option value="box">Box plot</option></select>
+      <label>X</label><select id="chartX"></select>
+      <label>Y</label><select id="chartY"></select>
+      <button id="chartBtn" type="button" data-i18n="draw">Draw</button>
+      <button id="chartPng" class="secondary" type="button" data-i18n="downloadPng">Download PNG</button>
+    </div>
+    <canvas id="chart" width="1000" height="520"></canvas>
+    <p id="chartMsg" class="muted"></p>
+  </section>
+  <section class="card panel hidden" id="panel-analysis">
+    <h2><span data-i18n="analysisTitle">Correlation, regression &amp; outliers</span> ↗</h2>
+    <h3 data-i18n="corrTitle">Correlation matrix (Pearson)</h3>
+    <div class="scroll"><table id="corrTable"></table></div>
+    <h3 data-i18n="regTitle">Linear regression</h3>
+    <div class="row">
+      <label>X</label><select id="regX"></select>
+      <label>Y</label><select id="regY"></select>
+      <button id="regBtn" type="button" data-i18n="fit">Fit</button>
+      <label data-i18n="predictAt">Predict Y at X =</label>
+      <input id="regPredictX" type="text" inputmode="decimal" size="8">
+      <strong id="regPredictOut"></strong>
+    </div>
+    <p id="regOut" class="muted"></p>
+    <canvas id="regChart" width="1000" height="440"></canvas>
+    <h3 data-i18n="outlierTitle">Outlier detection</h3>
+    <div class="row">
+      <label data-i18n="column">Column</label><select id="outCol"></select>
+      <label data-i18n="method">Method</label>
+      <select id="outMethod"><option value="iqr">IQR fences</option><option value="z">Z-score &gt; 3</option></select>
+      <button id="outBtn" type="button" data-i18n="detect">Detect</button>
+      <button id="outRemove" class="secondary" type="button" disabled data-i18n="removeOutliers">Remove outlier rows</button>
+    </div>
+    <div class="scroll"><table id="outTable"></table></div>
+  </section>
+  <section class="card panel hidden" id="panel-join">
+    <h2><span data-i18n="joinTitle">Merge / join datasets</span> ↗</h2>
+    <div class="row">
+      <label data-i18n="leftDs">Left dataset</label><select id="joinA"></select>
+      <label data-i18n="key">Key</label><select id="joinKeyA"></select>
+      <label data-i18n="joinType">Join</label>
+      <select id="joinType"><option value="inner">Inner</option><option value="left">Left</option></select>
+      <label data-i18n="rightDs">Right dataset</label><select id="joinB"></select>
+      <label data-i18n="key">Key</label><select id="joinKeyB"></select>
+      <button id="joinBtn" type="button" data-i18n="join">Join</button>
+    </div>
+    <p id="joinMsg" class="muted" role="status"></p>
+  </section>
+  <section class="card panel hidden" id="panel-export">
+    <h2><span data-i18n="exportTitle">Export</span> ↗</h2>
+    <div class="row">
+      <button data-export="csv" type="button">CSV</button>
+      <button data-export="json" type="button">JSON</button>
+      <button data-export="md" type="button" data-i18n="mdReport">Markdown report</button>
+      <button data-export="html" type="button" data-i18n="htmlReport">HTML report</button>
+      <button id="copyMd" class="secondary" type="button" data-i18n="copyMd">Copy Markdown</button>
+    </div>
+    <p class="muted" data-i18n="exportSub">Reports include the quality audit, column statistics and correlations of the active dataset.</p>
+  </section>
+  <div class="ad-slot" data-i18n="ad">Ad slot — your ad here</div>
+  <section class="card">
+    <h2 data-i18n="faqTitle">Questions</h2>
+    <h3 data-i18n="faq1q">Is my data uploaded anywhere?</h3>
+    <p class="muted" data-i18n="faq1a">No. Everything runs in your browser. Datasets you keep are stored only in this browser's local storage on your device.</p>
+    <h3 data-i18n="faq2q">What formats are supported?</h3>
+    <p class="muted" data-i18n="faq2a">CSV and TSV with automatic delimiter detection, and JSON arrays of objects. Export to CSV, JSON, Markdown and standalone HTML reports.</p>
+    <h3 data-i18n="faq3q">Can I work in Arabic?</h3>
+    <p class="muted" data-i18n="faq3a">Yes — switch the whole studio between English and Arabic with the language button; layout direction follows automatically.</p>
+  </section>
+</main>
+<div id="help" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h2 data-i18n="helpTitle">Keyboard shortcuts</h2>
+    <table>
+      <tr><td><kbd>Ctrl/⌘ + O</kbd></td><td data-i18n="helpOpen">Import files</td></tr>
+      <tr><td><kbd>Ctrl/⌘ + S</kbd></td><td data-i18n="helpSave">Export active dataset as CSV</td></tr>
+      <tr><td><kbd>Ctrl/⌘ + Z</kbd></td><td data-i18n="helpUndo">Undo last cleaning step</td></tr>
+      <tr><td><kbd>Alt + 1…7</kbd></td><td data-i18n="helpPanels">Switch studio panel</td></tr>
+      <tr><td><kbd>?</kbd></td><td data-i18n="helpToggle">Show / hide this help</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td data-i18n="helpClose">Close dialogs</td></tr>
+    </table>
+    <button id="helpClose" type="button" data-i18n="close">Close</button>
+  </div>
+</div>
+<footer>
+  <p>DataLens Studio ↗ · <span data-i18n="footerTag">A Mohamad Z project · Free data analysis in your browser · Your data stays on your device</span></p>
+  <p>© 2026 Mohamad Z. <span data-i18n="rights">All rights reserved. No part of this website may be copied, modified or distributed without prior written permission.</span></p>
+  <p class="by-credit"><a href="https://2mzya.github.io/">BY MOHAMAD Z</a></p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>
